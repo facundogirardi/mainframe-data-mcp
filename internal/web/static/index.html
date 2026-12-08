@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mainframe-data-mcp · herramientas MCP para datos de mainframe</title>
+<meta name="description" content="Servidor MCP en Go que les da a los agentes de IA herramientas para leer datos de mainframe: EBCDIC, COMP-3, copybooks, JCL.">
+<style>
+  :root { --bg:#0b1020; --panel:#121a2f; --line:#24304d; --text:#e6ebf5; --muted:#9aa6bf; --accent:#5eead4; --accent2:#818cf8; --err:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  a { color: var(--accent); }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 20px 80px; }
+  header h1 { font-size: clamp(28px, 4vw, 42px); margin: 0 0 8px; letter-spacing: -.02em; }
+  header h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 760px; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin: 18px 0 0; }
+  .badge { border:1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--muted); }
+  section { margin-top: 44px; }
+  h2 { font-size: 22px; margin: 0 0 14px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  pre, code, textarea, select { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+  pre { background: #070b16; border:1px solid var(--line); border-radius: 10px; padding: 14px; overflow:auto; margin: 8px 0; }
+  .play { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+  textarea { width:100%; min-height: 340px; background:#070b16; color: var(--text); border:1px solid var(--line); border-radius: 10px; padding: 12px; resize: vertical; }
+  select, button { background: var(--panel); color: var(--text); border:1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  button.primary { background: linear-gradient(90deg, #14b8a6, #6366f1); border: none; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .6; cursor: wait; }
+  .row { display:flex; gap: 10px; align-items:center; margin-bottom: 10px; flex-wrap: wrap; }
+  #out { min-height: 340px; max-height: 520px; margin: 0; }
+  .err { color: var(--err); }
+  footer { margin-top: 60px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>mainframe-data-mcp</span></h1>
+    <p class="lead">Servidor <strong>Model Context Protocol</strong> escrito en Go que les da a los agentes de IA (Claude, Copilot, Cursor…) herramientas exactas para leer y migrar datos de mainframe: EBCDIC, COMP-3, copybooks COBOL/Natural y JCL. Sin alucinaciones en los offsets: el agente razona, el servidor calcula.</p>
+    <div class="badges">
+      <span class="badge">Go 1.25+</span><span class="badge">MCP Streamable HTTP · stateless</span><span class="badge">Cloud Run · escala a cero</span><span class="badge">Código abierto</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Conectalo a tu agente</h2>
+    <p>Claude Code:</p>
+    <pre><code>claude mcp add --transport http mainframe <span class="origin"></span>/mcp</code></pre>
+    <p>Claude Desktop / cualquier cliente MCP con stdio (local, sin red):</p>
+    <pre><code>go install github.com/facundogirardi/mainframe-data-mcp/cmd/mainframe-data-mcp@latest
+{ "mcpServers": { "mainframe": { "command": "mainframe-data-mcp", "args": ["-stdio"] } } }</code></pre>
+  </section>
+
+  <section>
+    <h2>Herramientas</h2>
+    <div class="grid">
+      <div class="card"><h3>copybook_layout</h3><p>Desde/hasta, tipo, longitud, OCCURS, REDEFINES y totales de un copybook COBOL o data area Natural.</p></div>
+      <div class="card"><h3>decode_record</h3><p>Decodifica un registro EBCDIC o ASCII campo por campo con su copybook. Importes exactos, nunca float.</p></div>
+      <div class="card"><h3>copybook_to_go</h3><p>Genera structs Go con etiquetas json y de posición, listos para el servicio migrado.</p></div>
+      <div class="card"><h3>analyze_jcl</h3><p>Pasos, programas, linaje de datasets, lint y diagrama Mermaid de un job batch.</p></div>
+      <div class="card"><h3>packed_decimal</h3><p>Codifica y decodifica COMP-3 con validación de nibbles y signo.</p></div>
+      <div class="card"><h3>ebcdic_convert</h3><p>Texto ↔ EBCDIC en cp037, cp1047 y cp1140.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Probalo acá</h2>
+    <p style="color:var(--muted)">El playground llama al endpoint <code>/mcp</code> con JSON-RPC <code>tools/call</code>, igual que un agente. Los argumentos vienen precargados con un copybook, un registro EBCDIC y un job de ejemplo.</p>
+    <div class="row">
+      <select id="tool">
+        <option>decode_record</option><option>copybook_layout</option><option>copybook_to_go</option>
+        <option>analyze_jcl</option><option>packed_decimal</option><option>ebcdic_convert</option>
+      </select>
+      <button class="primary" id="run">Ejecutar</button>
+      <span id="ms" style="color:var(--muted);font-size:13px"></span>
+    </div>
+    <div class="play">
+      <textarea id="args" spellcheck="false" aria-label="Argumentos JSON"></textarea>
+      <pre id="out" aria-live="polite">El resultado aparece acá.</pre>
+    </div>
+  </section>
+
+  <footer>
+    Hecho por <a href="https://github.com/facundogirardi">Facundo Girardi</a> · <a href="https://github.com/facundogirardi/mainframe-data-mcp">código fuente</a> · parte de una serie de herramientas para modernizar sistemas legacy con Go, Cloud e IA.
+  </footer>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+document.querySelectorAll('.origin').forEach(e => e.textContent = location.origin);
+let samples = {};
+const argsFor = (tool) => ({
+  decode_record: { copybook: samples.copybook, data: samples.record },
+  copybook_layout: { copybook: samples.copybook },
+  copybook_to_go: { copybook: samples.copybook, package: "clientes" },
+  analyze_jcl: { jcl: samples.jcl },
+  packed_decimal: { operation: "encode", value: "-1520.75", digits: 13, scale: 2 },
+  ebcdic_convert: { direction: "to_text", value: "C7C9D9C1D9C4C9" },
+}[tool]);
+const fill = () => { $('#args').value = JSON.stringify(argsFor($('#tool').value), null, 2); };
+fetch('samples.json').then(r => r.json()).then(s => { samples = s; fill(); });
+$('#tool').addEventListener('change', fill);
+let id = 0;
+$('#run').addEventListener('click', async () => {
+  let args;
+  try { args = JSON.parse($('#args').value); } catch (e) { $('#out').innerHTML = '<span class="err">JSON inválido: ' + e.message + '</span>'; return; }
+  $('#run').disabled = true; const t0 = performance.now();
+  try {
+    const r = await fetch('mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name: $('#tool').value, arguments: args } }) });
+    const body = await r.json();
+    const res = body.result || {};
+    $('#ms').textContent = Math.round(performance.now() - t0) + ' ms';
+    if (body.error) { $('#out').innerHTML = ''; $('#out').append(Object.assign(document.createElement('span'), { className: 'err', textContent: body.error.message })); }
+    else if (res.isError) { $('#out').innerHTML = ''; $('#out').append(Object.assign(document.createElement('span'), { className: 'err', textContent: res.content.map(c => c.text).join('\n') })); }
+    else if ($('#tool').value === 'copybook_to_go') $('#out').textContent = res.structuredContent.codigo;
+    else $('#out').textContent = JSON.stringify(res.structuredContent, null, 2);
+  } catch (e) { $('#out').textContent = 'Error: ' + e.message; }
+  finally { $('#run').disabled = false; }
+});
+</script>
+</body>
+</html>
