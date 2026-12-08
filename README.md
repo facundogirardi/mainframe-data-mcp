@@ -3,13 +3,13 @@
 [![ci](https://github.com/facundogirardi/mainframe-data-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/facundogirardi/mainframe-data-mcp/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](go.mod)
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-6B4FBB)](https://modelcontextprotocol.io)
-[![Cloud Run](https://img.shields.io/badge/Cloud_Run-desplegado-4285F4?logo=googlecloud&logoColor=white)](https://mainframe-data-mcp-URL)
+[![Cloud Run](https://img.shields.io/badge/Cloud_Run-desplegado-4285F4?logo=googlecloud&logoColor=white)](https://mainframe-data-mcp-copognmqpa-uc.a.run.app)
 
 Servidor **Model Context Protocol** en Go que les da a los agentes de IA (Claude, Copilot, Cursor…) herramientas **exactas** para leer y migrar datos de mainframe: EBCDIC, COMP-3, copybooks COBOL/Natural y JCL.
 
 > Un LLM puede explicar un copybook, pero calcular a mano que `CLI-SALDO` va de la posición 41 a la 47 o decodificar `0000000152075D` es donde se equivoca. Este servidor hace las cuentas; el agente razona sobre resultados verificables.
 
-**Demo en vivo con playground:** https://mainframe-data-mcp-URL
+**Demo en vivo con playground:** https://mainframe-data-mcp-copognmqpa-uc.a.run.app
 
 ## Herramientas
 
@@ -29,7 +29,7 @@ Además expone **recursos** (copybook, registro EBCDIC y job de ejemplo) y **pro
 Remoto (Claude Code):
 
 ```bash
-claude mcp add --transport http mainframe https://mainframe-data-mcp-URL/mcp
+claude mcp add --transport http mainframe https://mainframe-data-mcp-copognmqpa-uc.a.run.app/mcp
 ```
 
 Local por stdio (Claude Desktop o cualquier cliente MCP), sin enviar datos a ningún servidor:
